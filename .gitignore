@@ -1,0 +1,16 @@
+# Gradle
+.gradle/
+build/
+
+# IDE
+.idea/
+.vscode/
+bin/
+*.iml
+
+# OS
+.DS_Store
+
+# Aeron runtime dirs (media driver logs, cluster state) - never commit
+aeron-*/
+cluster-*/

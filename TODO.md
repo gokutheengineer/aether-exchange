@@ -1,0 +1,112 @@
+# TODO
+
+The working task list. [ROADMAP.md](ROADMAP.md) says *what and why*; this file says
+*what exactly, next*. Near-term phases are broken down finely; later phases stay coarse
+until their predecessor is done (breaking them down early is guesswork).
+
+Conventions: `[ ]` open, `[x]` done. Code-level entry points are marked with
+`TODO(you)` comments in the source.
+
+---
+
+## Phase 0 - Toolchain  ✅
+- [x] JDK 21 (Temurin) + Gradle toolchain pinned in `build.gradle.kts`
+- [x] `./gradlew build` green; `Hello` main runs from CLI
+- [x] First domain types: `Order` record, `Side` enum, `OrderStore` with idempotent
+      `place` + JUnit 5 tests
+
+## Phase 1 - Transport foundations  🔨 current
+- [ ] `EchoPublisher`: implement the `offer()` loop (`TODO(you)` in
+      `src/main/java/exchange/transport/EchoPublisher.java`)
+  - [ ] Call `publication.offer(buffer, 0, length)` and branch on the returned long
+  - [ ] Map every negative code to a printed name: `BACK_PRESSURED`, `NOT_CONNECTED`,
+        `ADMIN_ACTION`, `CLOSED`, `MAX_POSITION_EXCEEDED`
+  - [ ] Retry (do not advance `i`) on `BACK_PRESSURED` / `NOT_CONNECTED`, with an
+        `IdleStrategy` between attempts instead of a raw spin
+- [ ] `EchoSubscriber`: implement the poll loop (`TODO(you)` in
+      `src/main/java/exchange/transport/EchoSubscriber.java`)
+  - [ ] Read messages back with `getStringAscii(offset)` in the `FragmentHandler`
+  - [ ] Loop: `subscription.poll(handler, 10)` then `idle.idle(fragments)`
+- [ ] Run both in separate terminals; confirm all 20 messages arrive in order
+- [ ] Start the publisher FIRST on purpose; observe and explain `NOT_CONNECTED`
+- [ ] Swap `BusySpinIdleStrategy` for `BackoffIdleStrategy`; compare CPU usage
+      (Activity Monitor / `top`) and describe the latency-vs-CPU trade
+- [ ] Shrink the term buffer or send bigger/faster messages until you actually see
+      `BACK_PRESSURED` fire, and confirm the retry path works
+- [ ] Write `docs/notes/transport.md`: offer() codes, back-pressure, idle strategies,
+      in your own words (this becomes the base of public docs later)
+
+## Phase 2 - Matching core (pure Java, no I/O)
+Design first, then build outward from tests.
+- [ ] ADR-0001: core data structures for the order book (price levels: sorted
+      structure vs array-indexed ticks; FIFO queues per level; id lookup) and the
+      fixed-point number policy (longs for price/qty; no doubles, no BigDecimal on
+      the hot path)
+- [ ] Define the core API: submit / cancel / (later) replace; result and event types
+      (accepted, rejected, resting, fill, partial fill)
+- [ ] Limit orders: rest in the book, price-time priority within and across levels
+- [ ] Matching: marketable limit crosses the spread, walks levels, emits fills
+- [ ] Market orders, incl. behavior against an empty/thin book
+- [ ] Cancel by order id; reject unknown/filled ids
+- [ ] Time-in-force: IOC, FOK; then post-only
+- [ ] Invariant checks (assertable after every operation): no crossed book, level
+      qty == sum of resting orders, FIFO preserved per level
+- [ ] Property-based tests: random order flow, invariants hold; matched qty
+      conservation (buys filled == sells filled)
+- [ ] Determinism test: same order sequence twice -> byte-identical book state
+- [ ] JMH benchmark module: orders/sec through submit/match/cancel mix; record
+      numbers in `docs/benchmarks.md`
+- [ ] Allocation audit: JFR or `-verbose:gc` run showing zero garbage per order in
+      steady state; fix any allocation the profiler finds
+- [ ] Retire `OrderStore` into (or replace it with) the real book structures
+
+## Phase 3 - Determinism and replay
+- [ ] Write `docs/DETERMINISM_RULES.md`: the full rule set (no wall-clock, no
+      randomness, no iteration over unordered collections, no threads/I/O in the FSM,
+      time only via input events, etc.) with the *why* for each rule
+- [ ] Simple input-log format; record a session of core inputs to a file
+- [ ] Replay harness: feed the log twice into two fresh cores, compare final state
+      byte-for-byte
+- [ ] A state-hash function for the core (used later to verify cluster replicas)
+
+## Phase 4 - Single-node cluster
+- [ ] Study + run the aeron-samples `BasicAuctionClusteredService` example first
+- [ ] ADR-0002: command/event encoding for ingress/egress (hand-rolled binary now,
+      SBE in Phase 6)
+- [ ] `ClusteredService` skeleton: `onStart`, `onSessionOpen/Close`,
+      `onSessionMessage`, `onTimerEvent`, `onTakeSnapshot`, `onRoleChange`
+- [ ] Wrap the Phase 2 core in the FSM; NEW_ORDER / CANCEL commands in, events out
+- [ ] OMS layer: per-account balance check before the order reaches the book;
+      reject with reason codes
+- [ ] `clientOrderId` idempotency across the ingress boundary
+- [ ] Snapshot: serialize full core state; restore on restart; prove state-hash
+      equality before/after
+- [ ] End-to-end test: client submits over ingress, receives fill on egress
+
+## Phase 5 - 3-node high availability  ⭐ first showcase milestone
+- [ ] 3-node local cluster config (ports, dirs) + launch/stop scripts
+- [ ] Kill-the-leader script: cluster elects, keeps accepting orders; document
+      observed election time
+- [ ] Restart dead node: catches up via snapshot + log; state-hash matches peers
+- [ ] Chaos test in CI (nightly): random kills under load, converged hashes
+- [ ] Record a short demo (asciinema or GIF) for the README
+
+## Phase 6+ - coarse until Phase 5 lands
+- [ ] **Gateway/protocol:** SBE schema; stateless gRPC + WebSocket gateways; session
+      auth; kill-a-gateway-mid-session test
+- [ ] **Market data:** L2 snapshot + incremental feed, sequence numbers, gap
+      recovery, conflation
+- [ ] **Ledger:** journal from egress -> replicated buffer -> batched Postgres
+      writer; reconciliation job (journal vs DB, zero drift)
+- [ ] **Accounts/fees:** account lifecycle, API keys, maker/taker fees inside the
+      deterministic core
+- [ ] **Admin/ops:** halt/resume markets, symbol management, metrics + dashboards,
+      one-command docker-compose for the full stack
+- [ ] **UI:** web front-end driven only by public APIs
+- [ ] **Hardening:** sustained load suite, security review of gateway surface,
+      versioned 1.0 release
+
+## Housekeeping (anytime)
+- [ ] Pick a license (leaning Apache-2.0) and add `LICENSE`
+- [ ] Branch protection on `main` once CI exists
+- [ ] `docs/notes/` for per-phase writeups that later graduate into real docs
