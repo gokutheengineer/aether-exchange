@@ -9,8 +9,11 @@ comments in the source.
 
 ## Progress
 
+![Project progress](docs/assets/progress.svg)
+
 Phases weighted by estimated effort share of the whole system; a phase's percentage is
-progress against its acceptance gate, not tasks ticked.
+progress against its acceptance gate, not tasks ticked. (The meter above lives in
+`docs/assets/progress.svg` - update its two widths and labels when the table changes.)
 
 | Phase | Weight | Done | Weighted |
 |---|---:|---:|---:|
