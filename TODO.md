@@ -18,7 +18,7 @@ progress against its acceptance gate, not tasks ticked. (The meter above lives i
 | Phase | Weight | Done | Weighted |
 |---|---:|---:|---:|
 | 0 Toolchain | 1 | 100% | 1.0 |
-| 1 Transport foundations | 3 | 30% | 0.9 |
+| 1 Transport foundations | 3 | 60% | 1.8 |
 | 2 Matching core | 12 | 2% | 0.2 |
 | 3 Determinism & replay | 4 | 0% | 0 |
 | 4 Single-node cluster | 12 | 0% | 0 |
@@ -30,9 +30,9 @@ progress against its acceptance gate, not tasks ticked. (The meter above lives i
 | 10 Admin & ops (Go) | 7 | 0% | 0 |
 | 11 Trading UI (TS) | 8 | 0% | 0 |
 | 12 Hardening & 1.0 (Rust harness) | 7 | 0% | 0 |
-| **Overall** | **100** | | **~2%** |
+| **Overall** | **100** | | **~3%** |
 
-Progress toward the Phase 5 HA milestone (phases 0-5, weight 42): **~5%**.
+Progress toward the Phase 5 HA milestone (phases 0-5, weight 42): **~7%**.
 
 ---
 
@@ -43,13 +43,14 @@ Progress toward the Phase 5 HA milestone (phases 0-5, weight 42): **~5%**.
       `place` + JUnit 5 tests
 
 ## Phase 1 - Transport foundations  🔨 current
-- [ ] `EchoPublisher`: implement the `offer()` loop
+- [x] `EchoPublisher`: implement the `offer()` loop
       (`src/main/java/exchange/transport/EchoPublisher.java`)
-  - [ ] Branch on the long returned by `publication.offer(buffer, 0, length)`
-  - [ ] Map every negative code to its name: `BACK_PRESSURED`, `NOT_CONNECTED`,
+  - [x] Branch on the long returned by `publication.offer(buffer, 0, length)`
+  - [x] Map every negative code to its name: `BACK_PRESSURED`, `NOT_CONNECTED`,
         `ADMIN_ACTION`, `CLOSED`, `MAX_POSITION_EXCEEDED`
-  - [ ] Retry without advancing the message index on `BACK_PRESSURED` /
-        `NOT_CONNECTED`, with an `IdleStrategy` between attempts (no raw spin)
+  - [x] Retry without advancing the message index on `BACK_PRESSURED` /
+        `NOT_CONNECTED` / `ADMIN_ACTION`, with `BackoffIdleStrategy` between
+        attempts; terminal codes exit with a reason
 - [ ] `EchoSubscriber`: implement the poll loop
       (`src/main/java/exchange/transport/EchoSubscriber.java`)
   - [ ] Decode with `getStringAscii(offset)` in the `FragmentHandler`
