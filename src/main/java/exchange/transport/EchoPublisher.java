@@ -36,14 +36,11 @@ public class EchoPublisher {
             for (int i = 0; i < 20; i++) {
                 int length = buffer.putStringAscii(0, "hello " + i); // writes a length-prefixed string
 
-                // TODO(you): call publication.offer(buffer, 0, length) and inspect the returned
-                // long.
-                // >= 0 -> accepted (value is the new stream position).
-                // < 0 -> a status code. The constants live on Publication:
-                // BACK_PRESSURED, NOT_CONNECTED, ADMIN_ACTION, CLOSED, MAX_POSITION_EXCEEDED.
-                // Print which code you got. Then decide: on BACK_PRESSURED or NOT_CONNECTED you
-                // have
-                // NOT sent message i yet - what should the loop do? (hint: don't advance i.)
+                // TODO: publish via publication.offer(buffer, 0, length).
+                // >= 0 -> accepted (new stream position); < 0 -> status code
+                // (Publication.BACK_PRESSURED, NOT_CONNECTED, ADMIN_ACTION, CLOSED,
+                // MAX_POSITION_EXCEEDED). On BACK_PRESSURED/NOT_CONNECTED the message
+                // was NOT sent: retry without advancing i, idling between attempts.
             }
         }
     }

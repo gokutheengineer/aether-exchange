@@ -24,12 +24,12 @@ public class EchoSubscriber {
 
             // Called once per received message fragment.
             FragmentHandler handler = (buffer, offset, length, header) -> {
-                // TODO(you): read the message back with buffer.getStringAscii(offset) and print it.
+                // TODO: decode with buffer.getStringAscii(offset) and print.
             };
 
             System.out.println("Subscriber listening on " + EchoPublisher.CHANNEL + " ... (Ctrl-C to stop)");
 
-            // TODO(you): loop forever. Each pass:
+            // TODO: duty cycle - poll then idle:
             //   int fragments = subscription.poll(handler, 10);   // 10 = max fragments per poll
             //   idle.idle(fragments);                             // back off only when nothing arrived
         }

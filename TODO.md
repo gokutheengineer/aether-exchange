@@ -4,8 +4,32 @@ The working task list. [ROADMAP.md](ROADMAP.md) says *what and why*; this file s
 *what exactly, next*. Near-term phases are broken down finely; later phases stay coarse
 until their predecessor is done (breaking them down early is guesswork).
 
-Conventions: `[ ]` open, `[x]` done. Code-level entry points are marked with
-`TODO(you)` comments in the source.
+Conventions: `[ ]` open, `[x]` done. Code-level entry points are marked with `TODO`
+comments in the source.
+
+## Progress
+
+Phases weighted by estimated effort share of the whole system; a phase's percentage is
+progress against its acceptance gate, not tasks ticked.
+
+| Phase | Weight | Done | Weighted |
+|---|---:|---:|---:|
+| 0 Toolchain | 1 | 100% | 1.0 |
+| 1 Transport foundations | 3 | 30% | 0.9 |
+| 2 Matching core | 12 | 2% | 0.2 |
+| 3 Determinism & replay | 4 | 0% | 0 |
+| 4 Single-node cluster | 12 | 0% | 0 |
+| 5 3-node HA | 10 | 0% | 0 |
+| 6 Gateway tier (Go) | 12 | 0% | 0 |
+| 7 Market data (Rust) | 10 | 0% | 0 |
+| 8 Ledger & settlement (Go) | 8 | 0% | 0 |
+| 9 Accounts & fees (Go+Java) | 6 | 0% | 0 |
+| 10 Admin & ops (Go) | 7 | 0% | 0 |
+| 11 Trading UI (TS) | 8 | 0% | 0 |
+| 12 Hardening & 1.0 (Rust harness) | 7 | 0% | 0 |
+| **Overall** | **100** | | **~2%** |
+
+Progress toward the Phase 5 HA milestone (phases 0-5, weight 42): **~5%**.
 
 ---
 
@@ -16,25 +40,25 @@ Conventions: `[ ]` open, `[x]` done. Code-level entry points are marked with
       `place` + JUnit 5 tests
 
 ## Phase 1 - Transport foundations  🔨 current
-- [ ] `EchoPublisher`: implement the `offer()` loop (`TODO(you)` in
-      `src/main/java/exchange/transport/EchoPublisher.java`)
-  - [ ] Call `publication.offer(buffer, 0, length)` and branch on the returned long
-  - [ ] Map every negative code to a printed name: `BACK_PRESSURED`, `NOT_CONNECTED`,
+- [ ] `EchoPublisher`: implement the `offer()` loop
+      (`src/main/java/exchange/transport/EchoPublisher.java`)
+  - [ ] Branch on the long returned by `publication.offer(buffer, 0, length)`
+  - [ ] Map every negative code to its name: `BACK_PRESSURED`, `NOT_CONNECTED`,
         `ADMIN_ACTION`, `CLOSED`, `MAX_POSITION_EXCEEDED`
-  - [ ] Retry (do not advance `i`) on `BACK_PRESSURED` / `NOT_CONNECTED`, with an
-        `IdleStrategy` between attempts instead of a raw spin
-- [ ] `EchoSubscriber`: implement the poll loop (`TODO(you)` in
-      `src/main/java/exchange/transport/EchoSubscriber.java`)
-  - [ ] Read messages back with `getStringAscii(offset)` in the `FragmentHandler`
-  - [ ] Loop: `subscription.poll(handler, 10)` then `idle.idle(fragments)`
-- [ ] Run both in separate terminals; confirm all 20 messages arrive in order
-- [ ] Start the publisher FIRST on purpose; observe and explain `NOT_CONNECTED`
-- [ ] Swap `BusySpinIdleStrategy` for `BackoffIdleStrategy`; compare CPU usage
-      (Activity Monitor / `top`) and describe the latency-vs-CPU trade
-- [ ] Shrink the term buffer or send bigger/faster messages until you actually see
-      `BACK_PRESSURED` fire, and confirm the retry path works
-- [ ] Write `docs/notes/transport.md`: offer() codes, back-pressure, idle strategies,
-      in your own words (this becomes the base of public docs later)
+  - [ ] Retry without advancing the message index on `BACK_PRESSURED` /
+        `NOT_CONNECTED`, with an `IdleStrategy` between attempts (no raw spin)
+- [ ] `EchoSubscriber`: implement the poll loop
+      (`src/main/java/exchange/transport/EchoSubscriber.java`)
+  - [ ] Decode with `getStringAscii(offset)` in the `FragmentHandler`
+  - [ ] Duty cycle: `subscription.poll(handler, 10)` then `idle.idle(fragments)`
+- [ ] Verify all 20 messages arrive, in order, across two processes
+- [ ] Verify `NOT_CONNECTED` handling by starting the publisher before the subscriber
+- [ ] Measure `BusySpinIdleStrategy` vs `BackoffIdleStrategy` CPU usage; document the
+      latency/CPU tradeoff
+- [ ] Force `BACK_PRESSURED` (shrink term buffer or raise message rate/size) and
+      verify the retry path under real back-pressure
+- [ ] `docs/notes/transport.md`: offer() semantics, back-pressure handling, idle
+      strategy selection
 
 ## Phase 2 - Matching core (pure Java, no I/O)
 Design first, then build outward from tests.
@@ -70,7 +94,8 @@ Design first, then build outward from tests.
 - [ ] A state-hash function for the core (used later to verify cluster replicas)
 
 ## Phase 4 - Single-node cluster
-- [ ] Study + run the aeron-samples `BasicAuctionClusteredService` example first
+- [ ] Spike: run the aeron-samples `BasicAuctionClusteredService` as a reference
+      implementation before designing our service
 - [ ] ADR-0003: command/event encoding for ingress/egress (hand-rolled binary now,
       SBE in Phase 6)
 - [ ] `ClusteredService` skeleton: `onStart`, `onSessionOpen/Close`,
@@ -83,7 +108,7 @@ Design first, then build outward from tests.
       equality before/after
 - [ ] End-to-end test: client submits over ingress, receives fill on egress
 
-## Phase 5 - 3-node high availability  ⭐ first showcase milestone
+## Phase 5 - 3-node high availability  ⭐ first deployable HA milestone
 - [ ] 3-node local cluster config (ports, dirs) + launch/stop scripts
 - [ ] Kill-the-leader script: cluster elects, keeps accepting orders; document
       observed election time
@@ -115,5 +140,7 @@ the cluster boundary.
 
 ## Housekeeping (anytime)
 - [ ] Pick a license (leaning Apache-2.0) and add `LICENSE`
-- [ ] Branch protection on `main` once CI exists
-- [ ] `docs/notes/` for per-phase writeups that later graduate into real docs
+- [ ] Branch protection on `main` (CI is live)
+- [ ] `docs/notes/`: engineering notes per phase, promoted into `docs/` as they mature
+- [ ] Comment sweep before 0.1: promote note-to-self comments in source into
+      `docs/notes/`, keep code comments spec-grade

@@ -49,8 +49,7 @@ from snapshot + log with identical state.
 Multi-node bootstrap, leader election, failover, catch-up. Chaos scripts: kill the
 leader mid-flow, restart a dead node, verify convergence and idempotency.
 **Done when:** kill-leader and restart-catch-up are scripted, repeatable, and the book
-state converges byte-identically on all nodes. *(First genuinely showcase-worthy
-milestone.)*
+state converges byte-identically on all nodes. *(First deployable HA milestone.)*
 
 ## Phase 6 - Protocol and gateway tier  `[Go enters]`
 A real wire protocol (SBE) and stateless gateways **in Go**: gRPC and WebSocket order

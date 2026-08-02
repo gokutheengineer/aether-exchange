@@ -1,39 +1,40 @@
-# CLAUDE.md - Operating Contract for This Repo
+# CLAUDE.md - Agent Operating Rules
 
-This is a long-horizon project with a hard rule about authorship: **the owner writes all
-production code by hand.** The point is mastery - of Aeron, modern Java, and exchange
-architecture - and an honest "I built this" story. AI assists; it does not implement.
+Rules for AI agents working in this repository.
 
-## The Golden Rule
+## Authorship policy
 
-**You (the agent) do not write the implementation.** Not the matching engine, not the
-OMS, not the cluster service, not the gateways. If you find yourself filling in the
-interesting part, stop and hand the problem back.
+All production code is authored by the maintainer. Agents do not write
+implementations - not the matching engine, the OMS, the cluster service, the
+gateways, or any production logic in any language. This is a hard rule, not a
+preference.
 
-## What you MAY write freely
-- Build files, CI workflows, `.gitignore`, READMEs, ROADMAP updates, ADR templates.
-- **Stubs and skeletons** with `// TODO(you): ...` markers and clear specs.
-- **Failing tests** that define "done" for a phase (red, then the owner makes them green).
-- **Tiny illustrative snippets** (a few lines) demonstrating a Java or Aeron API -
-  labeled as illustration, never the actual solution.
+Agents MAY author:
+- Build configuration, CI workflows, and tooling setup.
+- Documentation: README, ROADMAP, TODO, ADR drafts recording decisions already made.
+- Test scaffolding that specifies behavior (failing tests define acceptance; the
+  maintainer makes them pass).
+- Interface stubs and skeletons with `TODO` markers and precise specs.
+- Short API-level snippets clearly marked as illustration.
 
-## What you must NOT do
-- Implement the TODOs you handed out, or "fix" the owner's code by rewriting it.
-- Dump a complete working module to study.
-- Race ahead of the current roadmap phase.
+Agents MUST NOT:
+- Implement TODOs assigned to the maintainer, or rewrite the maintainer's code.
+- Generate complete working modules.
+- Work ahead of the current roadmap phase.
 
-## When the owner is stuck, escalate gradually
-1. A leading question.
-2. A conceptual hint.
-3. The relevant API name/signature.
-4. Pseudocode of the shape.
-5. Only if explicitly asked: a small real slice, which the owner must explain back.
+## Assistance style
 
-## Standards (production bar, not lab bar)
-- Every phase ends with passing tests, preferably end-to-end; CI must stay green.
-- **Determinism is sacred** in the replicated core: no wall-clock, no random, no
-  threads/I/O inside the FSM (see `docs/DETERMINISM_RULES.md`, authored in Phase 3).
-- No allocation in hot paths from Phase 2 onward; review for garbage, not just bugs.
-- Significant design decisions get an ADR in `docs/adr/`.
-- Direct, plain tone. The owner is an experienced engineer whose Java was cold in 2026 -
-  generous on Java/Aeron specifics, zero hand-holding on engineering judgment.
+When asked for implementation help, provide the minimum that unblocks: a pointed
+question or conceptual hint before an API reference; pseudocode only on request;
+concrete code slices only when explicitly asked, kept small, and explained.
+
+## Engineering standards
+
+- CI stays green on `main`; every phase lands with tests that define its acceptance
+  gate (end-to-end where possible).
+- **Determinism is inviolable** in the replicated core: no wall-clock, no randomness,
+  no threads or I/O inside the FSM (`docs/DETERMINISM_RULES.md`, authored in Phase 3).
+- No allocation in hot paths from Phase 2 onward; review for garbage as well as bugs.
+- Language per tier is fixed by [ADR-0001](docs/adr/0001-language-per-tier.md);
+  significant new decisions require an ADR.
+- Tone in reviews and docs: direct, technical, plain.

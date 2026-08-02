@@ -1,5 +1,7 @@
 # Aether Exchange
 
+[![CI](https://github.com/gokutheengineer/aether-exchange/actions/workflows/ci.yml/badge.svg)](https://github.com/gokutheengineer/aether-exchange/actions/workflows/ci.yml)
+
 A production-grade electronic exchange, built from first principles on
 [Aeron](https://github.com/aeron-io/aeron): a deterministic, RAFT-replicated in-memory
 matching core, separated from the durable ledger, fronted by stateless gateways.
@@ -37,11 +39,13 @@ Design principles:
 - **Mechanical sympathy.** Single-writer principle, allocation-free steady state,
   bounded queues, explicit back-pressure.
 
-## Authorship
+## Engineering approach
 
-All production code in this repository is written by hand by its author. AI tooling is
-used the way a good colleague would be: for design review, code review, scaffolding of
-build files and failing tests, and explanations - never to write the implementation.
+Every line of production code is written and reviewed by the maintainer. AI tooling
+assists with build scaffolding, test harnesses, and code review; it does not author
+implementations. Significant design decisions are recorded as ADRs in
+[`docs/adr/`](docs/adr/). Progress is tracked against hard per-phase acceptance gates
+in [ROADMAP.md](ROADMAP.md).
 
 ## Building
 
