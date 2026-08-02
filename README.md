@@ -11,13 +11,20 @@ detailed task breakdown and current position.
 ## Architecture at a glance
 
 ```
- clients ──> stateless gateways ──> Aeron Cluster (RAFT, 3 nodes)
+ clients ──> stateless gateways ──> Aeron Cluster (RAFT, 3 nodes)      [Java]
              (gRPC / WebSocket)      ├── OMS (risk, idempotency)
-                                     └── matching engine (price-time priority)
+                  [Go]               └── matching engine (price-time priority)
                                           │ egress: fills, market data
+                                          ├──> market data fan-out      [Rust]
                                           v
-                                     ledger buffer ──> Postgres (books of record)
+                                     ledger buffer ──> Postgres         [Go]
+                                                       (books of record)
 ```
+
+**Languages follow task shape** ([ADR-0001](docs/adr/0001-language-per-tier.md)):
+Java 21 for the replicated deterministic core (Aeron Cluster is Java-native), Go for
+stateless network services, Rust where GC pauses would become tail latency, TypeScript
+for the UI. Tiers communicate only through schemas (SBE, protobuf) - never shared code.
 
 Design principles:
 

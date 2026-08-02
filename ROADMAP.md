@@ -5,6 +5,13 @@ highly-available replicated core, gateways, market data, ledger, accounts, admin
 Built one runnable, tested phase at a time. Each phase has a hard "done when" gate;
 nothing advances on vibes.
 
+**Languages** (see [ADR-0001](docs/adr/0001-language-per-tier.md)): the replicated core
+and cluster edge are **Java** (Aeron Cluster is Java-only). Outside that boundary,
+language follows task shape: **Go** for stateless network services (gateways, ledger
+writer, accounts, admin), **Rust** where GC pauses become tail latency (market data
+distributor, load generator), **TypeScript** for the UI. Tiers meet only at schemas
+(SBE / protobuf), never at code.
+
 Cross-cutting rules from day one:
 
 - Every phase lands with tests that define "done" (end-to-end where possible).
@@ -45,44 +52,50 @@ leader mid-flow, restart a dead node, verify convergence and idempotency.
 state converges byte-identically on all nodes. *(First genuinely showcase-worthy
 milestone.)*
 
-## Phase 6 - Protocol and gateway tier
-A real wire protocol (SBE) and stateless gateways: gRPC and WebSocket order entry,
-session auth, validation, translation to cluster ingress. Gateways hold zero trading
-state.
+## Phase 6 - Protocol and gateway tier  `[Go enters]`
+A real wire protocol (SBE) and stateless gateways **in Go**: gRPC and WebSocket order
+entry, session auth, validation - behind a thin Java edge adapter that owns the Aeron
+ingress/egress boundary. Gateways hold zero trading state. SBE codegen wired for Java
+and Go from one schema.
 **Done when:** an external client submits, cancels, and receives fills without touching
 the cluster API; a gateway can be killed and replaced mid-session.
 
-## Phase 7 - Market data
-L2 depth feed and trade feed from cluster egress: snapshots + incremental updates,
-conflation for slow consumers, sequence-numbered recovery.
+## Phase 7 - Market data  `[Rust enters]`
+L2 depth feed and trade feed from cluster egress, distributed by a **Rust** fan-out
+service: snapshots + incremental updates, conflation for slow consumers,
+sequence-numbered recovery. Rust because thousands of subscriber connections turn GC
+pauses directly into tail latency.
 **Done when:** a client can build and maintain a correct local book from the feed alone,
 including after a gap.
 
-## Phase 8 - Ledger and settlement
+## Phase 8 - Ledger and settlement  `[Go]`
 Journal events from the core into a replicated ledger buffer; asynchronous batch writer
-to Postgres; balance/settlement model; reconciliation job proving journal vs DB match.
+to Postgres **in Go**; balance/settlement model; reconciliation job proving journal vs
+DB match.
 **Done when:** every fill is queryable in Postgres and reconciliation reports zero drift
 under sustained load and writer restarts.
 
-## Phase 9 - Accounts, auth, fees
-Account lifecycle, API keys and signing, maker/taker fee schedules applied in the
-deterministic core, fee accrual into the ledger.
+## Phase 9 - Accounts, auth, fees  `[Go + Java]`
+Account lifecycle and API keys/signing as a **Go** service; maker/taker fee schedules
+applied in the deterministic **Java** core (fees touch balances, balances are
+replicated state), fee accrual into the ledger.
 **Done when:** two accounts trade with correct fees and their DB balances reconcile to
 the ledger exactly.
 
-## Phase 10 - Admin and operations
+## Phase 10 - Admin and operations  `[Go]`
 Admin API + console: symbol management, halt/resume markets, session kill. Operability:
 metrics, structured logs, health checks, docker-compose deployment of the full stack.
 **Done when:** the whole exchange starts with one command, is observable on a dashboard,
 and a market can be halted and resumed live.
 
-## Phase 11 - Trading UI
+## Phase 11 - Trading UI  `[TypeScript]`
 Web trading front-end: live book, order entry, open orders, fills - driven entirely by
 the public gateway and market data APIs.
 **Done when:** a stranger can clone the repo, run one command, open a browser, and trade.
 
-## Phase 12 - Hardening and release
-Sustained load tests, chaos suite in CI, security review of the gateway surface,
-versioned release with migration/upgrade notes, full documentation pass.
+## Phase 12 - Hardening and release  `[Rust load harness]`
+Sustained load tests driven by a **Rust** load generator + latency harness (it must
+outrun the exchange to stress it), chaos suite in CI, security review of the gateway
+surface, versioned release with migration/upgrade notes, full documentation pass.
 **Done when:** a tagged 1.0 exists that survives the load and chaos suites, with docs a
 newcomer can deploy from.

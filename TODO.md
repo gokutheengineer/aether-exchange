@@ -38,7 +38,7 @@ Conventions: `[ ]` open, `[x]` done. Code-level entry points are marked with
 
 ## Phase 2 - Matching core (pure Java, no I/O)
 Design first, then build outward from tests.
-- [ ] ADR-0001: core data structures for the order book (price levels: sorted
+- [ ] ADR-0002: core data structures for the order book (price levels: sorted
       structure vs array-indexed ticks; FIFO queues per level; id lookup) and the
       fixed-point number policy (longs for price/qty; no doubles, no BigDecimal on
       the hot path)
@@ -71,7 +71,7 @@ Design first, then build outward from tests.
 
 ## Phase 4 - Single-node cluster
 - [ ] Study + run the aeron-samples `BasicAuctionClusteredService` example first
-- [ ] ADR-0002: command/event encoding for ingress/egress (hand-rolled binary now,
+- [ ] ADR-0003: command/event encoding for ingress/egress (hand-rolled binary now,
       SBE in Phase 6)
 - [ ] `ClusteredService` skeleton: `onStart`, `onSessionOpen/Close`,
       `onSessionMessage`, `onTimerEvent`, `onTakeSnapshot`, `onRoleChange`
@@ -92,19 +92,26 @@ Design first, then build outward from tests.
 - [ ] Record a short demo (asciinema or GIF) for the README
 
 ## Phase 6+ - coarse until Phase 5 lands
-- [ ] **Gateway/protocol:** SBE schema; stateless gRPC + WebSocket gateways; session
-      auth; kill-a-gateway-mid-session test
-- [ ] **Market data:** L2 snapshot + incremental feed, sequence numbers, gap
-      recovery, conflation
-- [ ] **Ledger:** journal from egress -> replicated buffer -> batched Postgres
-      writer; reconciliation job (journal vs DB, zero drift)
-- [ ] **Accounts/fees:** account lifecycle, API keys, maker/taker fees inside the
-      deterministic core
-- [ ] **Admin/ops:** halt/resume markets, symbol management, metrics + dashboards,
-      one-command docker-compose for the full stack
-- [ ] **UI:** web front-end driven only by public APIs
-- [ ] **Hardening:** sustained load suite, security review of gateway surface,
-      versioned 1.0 release
+Languages per tier are fixed by [ADR-0001](docs/adr/0001-language-per-tier.md):
+Go for stateless services, Rust on the latency-sensitive data plane, Java only at
+the cluster boundary.
+- [ ] **Gateway/protocol `[Go]`:** SBE schema (codegen for Java + Go from one file);
+      thin Java edge adapter owning Aeron ingress/egress; stateless Go gRPC +
+      WebSocket gateways; session auth; kill-a-gateway-mid-session test; add Go
+      toolchain + lint to CI when the first Go module lands
+- [ ] **Market data `[Rust]`:** cluster emits L2 snapshot + incremental feed; Rust
+      distributor handles fan-out, sequence numbers, gap recovery, conflation; add
+      Cargo to CI when the first Rust crate lands
+- [ ] **Ledger `[Go]`:** journal from egress -> replicated buffer -> batched Postgres
+      writer in Go; reconciliation job (journal vs DB, zero drift)
+- [ ] **Accounts/fees `[Go + Java]`:** account lifecycle + API keys as a Go service;
+      maker/taker fees inside the deterministic Java core
+- [ ] **Admin/ops `[Go]`:** halt/resume markets, symbol management, metrics +
+      dashboards, one-command docker-compose for the full stack
+- [ ] **UI `[TypeScript]`:** web front-end driven only by public APIs
+- [ ] **Hardening `[Rust harness]`:** Rust load generator + latency harness,
+      sustained load suite, security review of gateway surface, versioned 1.0
+      release
 
 ## Housekeeping (anytime)
 - [ ] Pick a license (leaning Apache-2.0) and add `LICENSE`
