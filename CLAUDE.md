@@ -2,6 +2,18 @@
 
 Rules for AI agents working in this repository.
 
+## Session continuity
+
+Sessions are stateless; this repo is the memory. At the start of every session:
+
+1. Read [TODO.md](TODO.md) for the current position and next task.
+2. Read [docs/notes/JOURNAL.md](docs/notes/JOURNAL.md) for recent working context,
+   in-flight decisions, and open questions.
+
+At the end of any session where meaningful work happened, append a dated entry to
+the journal (done / state / next / open questions) and keep TODO.md checkboxes and
+the progress table current. Never rely on conversation history existing next time.
+
 ## Authorship policy
 
 All production code is authored by the maintainer. Agents do not write
