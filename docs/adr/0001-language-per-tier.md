@@ -1,6 +1,7 @@
 # ADR-0001: Language per tier - Java core, Go services, Rust on the data plane
 
-- **Status:** accepted
+- **Status:** accepted; order-entry row and market data feed amended by
+  [ADR-0002](0002-fix-order-entry-sbe-multicast.md)
 - **Date:** 2026-08-02
 
 ## Context

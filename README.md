@@ -13,20 +13,25 @@ detailed task breakdown and current position.
 ## Architecture at a glance
 
 ```
- clients ──> stateless gateways ──> Aeron Cluster (RAFT, 3 nodes)      [Java]
-             (gRPC / WebSocket)      ├── OMS (risk, idempotency)
-                  [Go]               └── matching engine (price-time priority)
-                                          │ egress: fills, market data
-                                          ├──> market data fan-out      [Rust]
-                                          v
-                                     ledger buffer ──> Postgres         [Go]
-                                                       (books of record)
+ FIX clients ──> FIX gateway (Artio)  [Java] ──┐
+                                               ├──> Aeron Cluster (RAFT, 3 nodes)  [Java]
+ browsers ─────> web gateway (WebSocket) [Go] ─┘    ├── OMS (risk, idempotency)
+                                                    └── matching engine (price-time)
+                                                         │ egress: fills, market data
+                                                         ├──> market data          [Rust]
+                                                         │    multicast feed ──> feed handler [C++]
+                                                         │    WebSocket feed ──> browsers
+                                                         v
+                                                    ledger buffer ──> Postgres     [Go]
+                                                                      (books of record)
 ```
 
-**Languages follow task shape** ([ADR-0001](docs/adr/0001-language-per-tier.md)):
-Java 21 for the replicated deterministic core (Aeron Cluster is Java-native), Go for
-stateless network services, Rust where GC pauses would become tail latency, TypeScript
-for the UI. Tiers communicate only through schemas (SBE, protobuf) - never shared code.
+**Languages follow task shape** ([ADR-0001](docs/adr/0001-language-per-tier.md),
+[ADR-0002](docs/adr/0002-fix-order-entry-sbe-multicast.md)): Java 21 for the replicated
+deterministic core and the FIX gateway (Aeron Cluster and Artio are Java-native), Go for
+stateless network services, Rust where GC pauses would become tail latency, C++ for the
+market data feed handler, TypeScript for the UI. Tiers communicate only through schemas
+(SBE inside, FIX at the order-entry edge) - never shared code.
 
 Design principles:
 
