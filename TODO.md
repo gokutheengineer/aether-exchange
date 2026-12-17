@@ -6,7 +6,7 @@ down when their predecessor lands.
 ## Progress
 
 Weight is the estimated effort share; Done is progress against the phase gate. When the
-table changes, update the two badges in README.md (the number is in their URL).
+table changes, update `docs/assets/progress.svg`.
 
 | Phase | Weight | Done | Weighted |
 |---|---:|---:|---:|

@@ -6,8 +6,7 @@ A production-grade electronic exchange on [Aeron](https://github.com/aeron-io/ae
 deterministic, RAFT-replicated matching core, stateless gateways, an order-by-order market
 data feed, and a ledger kept off the hot path.
 
-![Overall](https://img.shields.io/badge/overall-1%25-3fb950?style=for-the-badge)
-![Next milestone](https://img.shields.io/badge/next%3A%20platform%20ready-11%25-1f6feb?style=for-the-badge)
+![Project progress](docs/assets/progress.svg)
 
 **Status:** early development. Phases and gates: [ROADMAP.md](ROADMAP.md). Next tasks:
 [TODO.md](TODO.md). Decisions: [docs/adr/](docs/adr/). The maintainer writes the core by
