@@ -44,6 +44,6 @@ pseudocode only on request; code slices only when asked, small and explained.
 - No allocation in hot paths from Phase 3; review for garbage as well as bugs.
 - Repo layout and language map: [ADR-0001](docs/adr/0001-architecture-baseline.md).
   New significant decisions need an ADR.
-- Agent commits record the model and the maintainer's approval in trailers; no
-  co-author lines.
+- Commit messages: one short line, `type: summary`, type is `feat`, `fix`, `test`,
+  `chore` or `docs`; no trailers, no co-author lines.
 - Docs are direct, technical and plain; no em-dashes.

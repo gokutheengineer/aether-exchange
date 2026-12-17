@@ -40,6 +40,7 @@ Progress toward the Phase 6 high-availability milestone (phases 0-6, weight 50):
 - [x] First domain types: `Order`, `Side`, `OrderStore` with JUnit 5 tests
 - [ ] Install through the Nix configuration: Go, Rust, C++ (clang, CMake), OrbStack,
       k3d, kubectl, Helm, Tilt, Dagger
+- [x] `aether-trader` repo created with a C++ hello world, format and lint config
 - [ ] Hello world per language with formatter and linter: gofmt and golangci-lint,
       rustfmt and clippy, clang-format and clang-tidy (C++ in `aether-trader`)
 
