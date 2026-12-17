@@ -5,7 +5,7 @@ down when their predecessor lands.
 
 ## Progress
 
-![Project progress](docs/assets/progress.svg)
+![Project progress](docs/assets/progress.svg?v=e9f7fc2)
 
 Weight is the estimated effort share; Done is progress against the phase gate. Update
 `docs/assets/progress.svg` when the table changes.
