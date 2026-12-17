@@ -38,4 +38,16 @@ Repositories, domains and languages: [ADR-0001](docs/adr/0001-architecture-basel
 | 16 | Hardening and 1.0 | all | load and chaos suites pass; numbers published from a Linux run; 1.0 tagged |
 | opt | Split matching into its own cluster | Java | the cost of the second consensus round is measured |
 
+## Milestones
+
+| After phase | Milestone |
+|---|---|
+| 2 | Platform ready: `aether up` and the pipeline work |
+| 3 | First numbers: tested matching core with latency results |
+| 5 | First working exchange: single node, risk checks, snapshot recovery |
+| 6 | Fault-tolerant core: three nodes survive losing one |
+| 9 | First trade from outside: the C++ market maker trades over FIX |
+| 13 | Money end to end: deposit, trade with fees, withdraw, reconciled |
+| 16 | 1.0 release |
+
 Task breakdowns for the next phases: [TODO.md](TODO.md).

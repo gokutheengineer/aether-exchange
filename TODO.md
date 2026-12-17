@@ -31,7 +31,8 @@ Weight is the estimated effort share; Done is progress against the phase gate. U
 | 16 Hardening and 1.0 | 6 | 0% | 0 |
 | **Overall** | **100** | | **~1%** |
 
-Progress toward the Phase 6 high-availability milestone (phases 0-6, weight 50): **~2%**.
+Next milestone, platform ready (phases 0-2, weight 11): **~11%**. Milestones are listed in
+[ROADMAP.md](ROADMAP.md); the second bar always tracks the next one.
 
 ---
 
