@@ -10,7 +10,7 @@ table changes, update `docs/assets/progress.svg`.
 
 | Phase | Weight | Done | Weighted |
 |---|---:|---:|---:|
-| 0 Toolchains | 2 | 10% | 0.2 |
+| 0 Toolchains | 2 | 40% | 0.8 |
 | 1 Transport foundations | 3 | 30% | 0.9 |
 | 2 Platform foundation | 6 | 2% | 0.1 |
 | 3 Matching core | 13 | 0% | 0 |
@@ -27,9 +27,9 @@ table changes, update `docs/assets/progress.svg`.
 | 14 Admin and operations | 3 | 0% | 0 |
 | 15 Web interface | 3 | 0% | 0 |
 | 16 Hardening and 1.0 | 6 | 0% | 0 |
-| **Overall** | **100** | | **~1%** |
+| **Overall** | **100** | | **~2%** |
 
-Next milestone, platform ready (phases 0-2, weight 11): **~11%**. Milestones are listed in
+Next milestone, platform ready (phases 0-2, weight 11): **~17%**. Milestones are listed in
 [ROADMAP.md](ROADMAP.md); the second bar always tracks the next one.
 
 ---
@@ -37,8 +37,8 @@ Next milestone, platform ready (phases 0-2, weight 11): **~11%**. Milestones are
 ## Phase 0 - Toolchains
 - [x] Java: JDK 21 and Gradle toolchain in `core/`
 - [x] First domain types: `Order`, `Side`, `OrderStore` with JUnit 5 tests
-- [ ] Install through the Nix configuration: Go, Rust, C++ (clang, CMake), OrbStack,
-      k3d, kubectl, Helm, Tilt, Dagger
+- [x] Install through the Nix configuration: Go, C++ (CMake, clang-tidy), OrbStack,
+      k3d, kubectl, Helm, Tilt, Dagger (Rust stays on rustup)
 - [x] `aether-trader` repo created with a C++ hello world, format and lint config
 - [ ] Hello world per language with formatter and linter: gofmt and golangci-lint,
       rustfmt and clippy, clang-format and clang-tidy (C++ in `aether-trader`)
