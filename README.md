@@ -2,63 +2,67 @@
 
 [![CI](https://github.com/gokutheengineer/aether-exchange/actions/workflows/ci.yml/badge.svg)](https://github.com/gokutheengineer/aether-exchange/actions/workflows/ci.yml)
 
-A production-grade electronic exchange, built from first principles on
-[Aeron](https://github.com/aeron-io/aeron): a deterministic, RAFT-replicated in-memory
-matching core, separated from the durable ledger, fronted by stateless gateways.
+A production-grade electronic exchange on [Aeron](https://github.com/aeron-io/aeron): a
+deterministic, RAFT-replicated matching core, stateless gateways, an order-by-order market
+data feed, and a ledger kept off the hot path.
 
-**Status: early development.** The matching core and cluster foundations are being built
-first; see [ROADMAP.md](ROADMAP.md) for the full plan and [TODO.md](TODO.md) for the
-detailed task breakdown and current position.
+**Status:** early development. Phases and gates: [ROADMAP.md](ROADMAP.md). Next tasks:
+[TODO.md](TODO.md). Decisions: [docs/adr/](docs/adr/). The maintainer writes the core by
+hand; agents build the platform and supporting code under the rules in
+[CLAUDE.md](CLAUDE.md).
 
-## Architecture at a glance
-
-```
- FIX clients ──> FIX gateway (Artio)  [Java] ──┐
-                                               ├──> Aeron Cluster (RAFT, 3 nodes)  [Java]
- browsers ─────> web gateway (WebSocket) [Go] ─┘    ├── OMS (risk, idempotency)
-                                                    └── matching engine (price-time)
-                                                         │ egress: fills, market data
-                                                         ├──> market data          [Rust]
-                                                         │    multicast feed ──> feed handler [C++]
-                                                         │    WebSocket feed ──> browsers
-                                                         v
-                                                    ledger buffer ──> Postgres     [Go]
-                                                                      (books of record)
-```
-
-**Languages follow task shape** ([ADR-0001](docs/adr/0001-language-per-tier.md),
-[ADR-0002](docs/adr/0002-fix-order-entry-sbe-multicast.md)): Java 21 for the replicated
-deterministic core and the FIX gateway (Aeron Cluster and Artio are Java-native), Go for
-stateless network services, Rust where GC pauses would become tail latency, C++ for the
-market data feed handler, TypeScript for the UI. Tiers communicate only through schemas
-(SBE inside, FIX at the order-entry edge) - never shared code.
-
-Design principles:
-
-- **Determinism is sacred.** The replicated core is a pure state machine: no wall-clock,
-  no randomness, no I/O, no threads inside the FSM. Same input log, same state, on every
-  node and on every replay.
-- **The hot path owns no durability.** Balances and fills reach the database
-  asynchronously through a replicated ledger buffer; the matching path never waits on a
-  disk or a network round-trip to a DB.
-- **Mechanical sympathy.** Single-writer principle, allocation-free steady state,
-  bounded queues, explicit back-pressure.
-
-## Engineering approach
-
-Every line of production code is written and reviewed by the maintainer. AI tooling
-assists with build scaffolding, test harnesses, and code review; it does not author
-implementations. Significant design decisions are recorded as ADRs in
-[`docs/adr/`](docs/adr/). Progress is tracked against hard per-phase acceptance gates
-in [ROADMAP.md](ROADMAP.md).
-
-## Building
+## Architecture
 
 ```
-./gradlew build     # compile + tests (JDK 21 via Gradle toolchain)
-./gradlew test
+ FIX clients ───> FIX gateway      [Go] ─┐
+ browsers ──────> web gateway      [Go] ─┼─> edge adapter [Java] ─> Aeron Cluster, 3 nodes [Java]
+ deposits ──────> funding gateway  [Go] ─┤                           ├── order management, risk
+ venue prices ──> index price    [Rust] ─┘                           └── matching
+                                                                          │ events
+                        ┌─────────────────────────────────────────────────┤
+                        v                                                 v
+ dataplane [Rust]: market data, read replicas            ledger writer [Go] ─> Postgres
+                        │ order-by-order feed, A and B lines
+                        v
+ aether-trader [C++]: feed handler, market maker ─> FIX gateway
+```
+
+## Layout
+
+```
+schemas/     SBE messages, FIX spec
+core/        Java: matching, order management, clustered service, edge adapter
+gateways/    Go: FIX, web, funding
+dataplane/   Rust: market data, read replicas, index price
+ledger/      Go: ledger writer, reconciliation, event streamer
+ops/         Go: admin, accounts, drift sentinel
+testbed/     Rust and Go: load, latency, replay, chaos
+tools/       Go: dev CLI, pipeline
+deploy/      Helm charts, cluster and telemetry config
+docs/        ADRs, journal
+```
+
+Each domain owns its toolchain; the root holds no build files. A domain appears when its
+phase starts. The C++ trading client (`aether-trader`) and the web interface
+(`aether-web`) live in their own repositories and use only the public protocols.
+
+## Principles
+
+- **Determinism:** the core is a pure state machine; the same log gives the same state
+  on every node and every replay.
+- **No durability on the hot path:** the ledger writer reads the cluster's events and
+  commits each batch with its log position.
+- **Mechanical sympathy:** single writer, allocation-free steady state, bounded queues,
+  explicit back-pressure.
+- **Measured, not claimed:** latency as percentiles at a stated throughput, with the
+  hardware it ran on.
+
+## Build
+
+```
+cd core && ./gradlew build
 ```
 
 ## License
 
-TBD before first publish (leaning Apache-2.0).
+TBD (leaning Apache-2.0).

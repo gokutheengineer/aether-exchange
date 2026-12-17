@@ -1,52 +1,49 @@
-# CLAUDE.md - Agent Operating Rules
+# Agent rules
 
-Rules for AI agents working in this repository.
+## Session start and end
 
-## Session continuity
+Read [TODO.md](TODO.md) for the current position and
+[docs/notes/JOURNAL.md](docs/notes/JOURNAL.md) for recent context. At the end of a
+session with real work, add a dated journal entry (done, next, open) and keep TODO.md
+current.
 
-Sessions are stateless; this repo is the memory. At the start of every session:
+## Authorship
 
-1. Read [TODO.md](TODO.md) for the current position and next task.
-2. Read [docs/notes/JOURNAL.md](docs/notes/JOURNAL.md) for recent working context,
-   in-flight decisions, and open questions.
+The maintainer writes by hand: `core/` (Java), `gateways/` (Go), the correctness checker
+and drift sentinel, the ledger writer, `dataplane/` (Rust), the load and bench tooling,
+and `aether-trader` (C++). Agents never implement these, never implement the
+maintainer's TODOs, never rewrite the maintainer's code, and never work ahead of the
+current phase.
 
-At the end of any session where meaningful work happened, append a dated entry to
-the journal (done / state / next / open questions) and keep TODO.md checkboxes and
-the progress table current. Never rely on conversation history existing next time.
+Agents may write:
+- the platform: build files, Dockerfiles, Helm charts, Kubernetes manifests, Tilt, the
+  Dagger pipeline, telemetry wiring, the dev CLI;
+- supporting code: admin, accounts, event streamer, LOBSTER converter, log inspector,
+  Chaos Mesh scenarios;
+- `aether-web`;
+- single-file unit tests (end-to-end, property and chaos test logic is designed with the
+  maintainer);
+- stubs with `TODO` markers and precise specs;
+- docs, only when asked: README, ROADMAP, TODO, ADRs (decision and reason, nothing else).
 
-## Authorship policy
+## Teaching mode (platform work)
 
-All production code is authored by the maintainer. Agents do not write
-implementations - not the matching engine, the OMS, the cluster service, the
-gateways, or any production logic in any language. This is a hard rule, not a
-preference.
+Before each step state **Next step** (what changes), **Why** (the problem it solves and
+its cost) and **How** (the commands and files). Then run it, show the result and wait for
+review. One step at a time.
 
-Agents MAY author:
-- Build configuration, CI workflows, and tooling setup.
-- Documentation: README, ROADMAP, TODO, ADR drafts recording decisions already made.
-- Test scaffolding that specifies behavior (failing tests define acceptance; the
-  maintainer makes them pass).
-- Interface stubs and skeletons with `TODO` markers and precise specs.
-- Short API-level snippets clearly marked as illustration.
+## Helping with the maintainer's code
 
-Agents MUST NOT:
-- Implement TODOs assigned to the maintainer, or rewrite the maintainer's code.
-- Generate complete working modules.
-- Work ahead of the current roadmap phase.
+Give the minimum that unblocks: a pointed question or hint before an API reference;
+pseudocode only on request; code slices only when asked, small and explained.
 
-## Assistance style
+## Standards
 
-When asked for implementation help, provide the minimum that unblocks: a pointed
-question or conceptual hint before an API reference; pseudocode only on request;
-concrete code slices only when explicitly asked, kept small, and explained.
-
-## Engineering standards
-
-- CI stays green on `main`; every phase lands with tests that define its acceptance
-  gate (end-to-end where possible).
-- **Determinism is inviolable** in the replicated core: no wall-clock, no randomness,
-  no threads or I/O inside the FSM (`docs/DETERMINISM_RULES.md`, authored in Phase 3).
-- No allocation in hot paths from Phase 2 onward; review for garbage as well as bugs.
-- Language per tier is fixed by [ADR-0001](docs/adr/0001-language-per-tier.md);
-  significant new decisions require an ADR.
-- Tone in reviews and docs: direct, technical, plain.
+- Determinism in the core: no wall-clock, randomness, threads or I/O in the state
+  machine.
+- No allocation in hot paths from Phase 3; review for garbage as well as bugs.
+- Repo layout and language map: [ADR-0001](docs/adr/0001-architecture-baseline.md).
+  New significant decisions need an ADR.
+- Agent commits record the model and the maintainer's approval in trailers; no
+  co-author lines.
+- Docs are direct, technical and plain; no em-dashes.
