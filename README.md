@@ -1,17 +1,13 @@
 # Aether Exchange
 
-[![CI](https://github.com/gokutheengineer/aether-exchange/actions/workflows/ci.yml/badge.svg)](https://github.com/gokutheengineer/aether-exchange/actions/workflows/ci.yml)
-
-A production-grade electronic exchange on [Aeron](https://github.com/aeron-io/aeron): a
-deterministic, RAFT-replicated matching core, stateless gateways, an order-by-order market
-data feed, and a ledger kept off the hot path.
+An exchange built on [Aeron](https://github.com/aeron-io/aeron). The matching core runs
+as a Raft-replicated state machine on Aeron Cluster; gateways, market data and the ledger
+sit around it.
 
 ![Project progress](docs/assets/progress.svg)
 
-**Status:** early development. Phases and gates: [ROADMAP.md](ROADMAP.md). Next tasks:
-[TODO.md](TODO.md). Decisions: [docs/adr/](docs/adr/). The maintainer writes the core by
-hand; agents build the platform and supporting code under the rules in
-[CLAUDE.md](CLAUDE.md).
+Early development. Phases: [ROADMAP.md](ROADMAP.md). Current tasks: [TODO.md](TODO.md).
+Decisions: [docs/adr/](docs/adr/).
 
 ## Architecture
 
@@ -44,27 +40,13 @@ deploy/      Helm charts, cluster and telemetry config
 docs/        ADRs, journal
 ```
 
-Each domain owns its toolchain; the root holds no build files. A domain appears when its
-phase starts. The C++ trading client (`aether-trader`) and the web interface
-(`aether-web`) live in their own repositories and use only the public protocols.
-
-## Principles
-
-- **Determinism:** the core is a pure state machine; the same log gives the same state
-  on every node and every replay.
-- **No durability on the hot path:** the ledger writer reads the cluster's events and
-  commits each batch with its log position.
-- **Mechanical sympathy:** single writer, allocation-free steady state, bounded queues,
-  explicit back-pressure.
-- **Measured, not claimed:** latency as percentiles at a stated throughput, with the
-  hardware it ran on.
+A directory appears when its phase starts. `aether-trader` and `aether-web` are separate
+repositories.
 
 ## Build
 
 ```
-cd core && ./gradlew build
+make                                  # list commands
+make test                             # every module
+make core/test ONLY=OrderStoreTest    # one module, one part
 ```
-
-## License
-
-TBD (leaning Apache-2.0).
