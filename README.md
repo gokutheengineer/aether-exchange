@@ -48,5 +48,6 @@ repositories.
 ```
 make                                  # list commands
 make test                             # every module
-make core/test ONLY=OrderStoreTest    # one module, one part
+make test core                        # one module
+make test core OrderStoreTest         # one part
 ```

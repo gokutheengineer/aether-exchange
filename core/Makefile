@@ -1,33 +1,47 @@
-# Java core. `make` lists the commands; ONLY= picks one part.
+# Java core. make <verb> [part]
+#   make test OrderStoreTest      make test 'exchange.core.*'      make run subscriber
 
 GRADLE := ./gradlew
+PART   := $(word 2,$(MAKECMDGOALS))
 
 .DEFAULT_GOAL := help
-.PHONY: help build test check fmt clean run subscriber publisher
+.PHONY: help build test check fmt clean run
 
-help: ## List the commands
-	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  make %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+ifneq ($(PART),)
+.PHONY: $(PART)
+$(PART):
+	@:
+endif
 
-build: ## Compile and package
+# make run <program>
+RUN_       := run
+RUN_hello  := run
+RUN_subscriber := runSubscriber
+RUN_publisher  := runPublisher
+
+build:
 	$(GRADLE) assemble
 
-test: ## Run the tests; ONLY=OrderStoreTest or ONLY='exchange.core.*'
-	$(GRADLE) test $(if $(ONLY),--tests '$(ONLY)')
+test:
+	$(GRADLE) test $(if $(PART),--tests '$(PART)')
 
-check: ## Lint and all tests (Gradle check)
+check:
 	$(GRADLE) check
 
-fmt: ## Format the sources (no Java formatter configured yet)
+fmt:
 	@echo "core: no formatter configured"
 
-clean: ## Delete build outputs
+clean:
 	$(GRADLE) clean
 
-run: ## Run the main program (exchange.Hello)
-	$(GRADLE) run
+run:
+	@$(if $(RUN_$(PART)),,echo "unknown program '$(PART)'; programs: subscriber publisher"; exit 1)
+	$(GRADLE) $(RUN_$(PART))
 
-subscriber: ## Run the Aeron echo subscriber
-	$(GRADLE) runSubscriber
-
-publisher: ## Run the Aeron echo publisher
-	$(GRADLE) runPublisher
+help:
+	@echo "core (Java): make <verb> [part]"
+	@echo "  build                    compile and package"
+	@echo "  test [Class or pattern]  all tests, or e.g. OrderStoreTest, 'exchange.core.*'"
+	@echo "  check                    lint and all tests"
+	@echo "  clean                    delete build outputs"
+	@echo "  run [program]            exchange.Hello, or subscriber, publisher"

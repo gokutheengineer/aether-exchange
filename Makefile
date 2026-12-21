@@ -1,39 +1,50 @@
 # One entry point for the whole project. `make` lists the commands.
-#   make <verb>                every module        make test
-#   make <module>/<verb>       one module          make core/test
-#   ONLY=<part>                one part of it      make core/test ONLY=OrderStoreTest
-# Each module's Makefile has the same verbs; `make <module>/help` lists its own.
+#   make test                       every module
+#   make test core                  one module
+#   make test core OrderStoreTest   one part of a module
 
 MODULES    := core trader
 core_DIR   := core
 trader_DIR := ../aether-trader
 
+VERBS  := build test check fmt clean run help
+MODULE := $(word 2,$(MAKECMDGOALS))
+PART   := $(word 3,$(MAKECMDGOALS))
+
 .DEFAULT_GOAL := help
-.PHONY: help build test check fmt clean FORCE $(MODULES)
+.PHONY: $(VERBS)
+
+# The words after the verb are arguments, not targets: make them do nothing.
+ifneq ($(MODULE),)
+ifeq ($($(MODULE)_DIR),)
+$(error unknown module '$(MODULE)'; modules: $(MODULES))
+endif
+.PHONY: $(MODULE) $(PART)
+$(MODULE) $(PART):
+	@:
+endif
 
 each = for d in $(foreach m,$(MODULES),$($(m)_DIR)); do $(MAKE) --no-print-directory -C $$d $(1) || exit 1; done
+one  = $(MAKE) --no-print-directory -C $($(MODULE)_DIR) $(1) $(PART)
 
-help: ## List the commands
-	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  make %-22s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
-	@printf "  make %-22s %s\n" "<module>/<verb>" "One module: $(MODULES)" "<module>/help" "That module's commands" "... ONLY=<part>" "One test, class, target or program"
+build test check fmt clean:
+	@$(if $(MODULE),$(call one,$@),$(call each,$@))
 
-build: ## Build every module
-	@$(call each,build)
+run:
+	@$(if $(MODULE),$(call one,run),echo "pick a module: make run <module> [program]"; exit 1)
 
-test: ## Run every module's tests
-	@$(call each,test)
-
-check: ## Format check, lint and tests in every module
-	@$(call each,check)
-
-fmt: ## Format every module in place
-	@$(call each,fmt)
-
-clean: ## Delete build outputs everywhere
-	@$(call each,clean)
-
-# make core/test -> make -C core test (FORCE: core/build is also a real directory)
-$(foreach m,$(MODULES),$(eval $(m)/%: FORCE ; @$$(MAKE) --no-print-directory -C $($(m)_DIR) $$*))
-
-# make core -> make core/build
-$(foreach m,$(MODULES),$(eval $(m): $(m)/build))
+help:
+ifeq ($(MODULE),)
+	@echo "make <verb> [module] [part]"
+	@echo
+	@echo "  verbs:    build test check fmt clean run help"
+	@echo "  modules:  $(MODULES)"
+	@echo
+	@echo "  make build                     build everything"
+	@echo "  make test core                 test one module"
+	@echo "  make test core OrderStoreTest  run one test class"
+	@echo "  make run core subscriber       run one program"
+	@echo "  make help core                 what a module accepts"
+else
+	@$(call one,help)
+endif
