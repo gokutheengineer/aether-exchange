@@ -39,6 +39,8 @@ pseudocode only on request; code slices only when asked, small and explained.
 
 ## Standards
 
+- Always buildable: every step leaves `make check` green for its module, in any language.
+  Slice tasks that way; a module with no code yet still passes.
 - Determinism in the core: no wall-clock, randomness, threads or I/O in the state
   machine.
 - No allocation in hot paths from Phase 3; review for garbage as well as bugs.

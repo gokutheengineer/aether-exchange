@@ -3,11 +3,13 @@
 #   make test core                  one module
 #   make test core OrderStoreTest   one part of a module
 
-MODULES    := core trader
-core_DIR   := core
-trader_DIR := ../aether-trader
+MODULES       := core gateways dataplane trader
+core_DIR      := core
+gateways_DIR  := gateways
+dataplane_DIR := dataplane
+trader_DIR    := ../aether-trader
 
-VERBS  := build test check fmt clean run help
+VERBS  := build test check lint fmt clean run help
 MODULE := $(word 2,$(MAKECMDGOALS))
 PART   := $(word 3,$(MAKECMDGOALS))
 
@@ -27,7 +29,7 @@ endif
 each = for d in $(foreach m,$(MODULES),$($(m)_DIR)); do $(MAKE) --no-print-directory -C $$d $(1) || exit 1; done
 one  = $(MAKE) --no-print-directory -C $($(MODULE)_DIR) $(1) $(PART)
 
-build test check fmt clean:
+build test check lint fmt clean:
 	@$(if $(MODULE),$(call one,$@),$(call each,$@))
 
 run:
@@ -37,7 +39,7 @@ help:
 ifeq ($(MODULE),)
 	@echo "make <verb> [module] [part]"
 	@echo
-	@echo "  verbs:    build test check fmt clean run help"
+	@echo "  verbs:    build test check lint fmt clean run help"
 	@echo "  modules:  $(MODULES)"
 	@echo
 	@echo "  make build                     build everything"

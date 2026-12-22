@@ -2,6 +2,9 @@
 .gradle/
 build/
 
+# Rust
+target/
+
 # IDE
 .idea/
 .vscode/

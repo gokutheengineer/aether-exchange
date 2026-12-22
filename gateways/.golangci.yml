@@ -1,0 +1,18 @@
+# Strict: every linter on, minus the few that only fight style or need per-project setup.
+version: "2"
+
+linters:
+  default: all
+  disable:
+    - depguard      # needs an allow-list of imports
+    - exhaustruct   # demands every struct field set explicitly
+    - varnamelen    # rejects idiomatic short names (i, ok, err)
+    - wsl           # whitespace layout opinions
+    - wsl_v5
+    - nlreturn      # blank line before every return
+    - gomodguard    # deprecated; needs an allow-list of modules
+
+formatters:
+  enable:
+    - gofumpt       # stricter gofmt
+    - goimports     # import grouping

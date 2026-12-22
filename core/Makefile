@@ -5,7 +5,7 @@ GRADLE := ./gradlew
 PART   := $(word 2,$(MAKECMDGOALS))
 
 .DEFAULT_GOAL := help
-.PHONY: help build test check fmt clean run
+.PHONY: help build test check lint fmt clean run
 
 ifneq ($(PART),)
 .PHONY: $(PART)
@@ -28,6 +28,9 @@ test:
 check:
 	$(GRADLE) check
 
+lint:
+	@echo "core: no linter configured"
+
 fmt:
 	@echo "core: no formatter configured"
 
@@ -42,6 +45,7 @@ help:
 	@echo "core (Java): make <verb> [part]"
 	@echo "  build                    compile and package"
 	@echo "  test [Class or pattern]  all tests, or e.g. OrderStoreTest, 'exchange.core.*'"
+	@echo "  lint                     no linter configured yet"
 	@echo "  check                    lint and all tests"
 	@echo "  clean                    delete build outputs"
 	@echo "  run [program]            exchange.Hello, or subscriber, publisher"

@@ -3,6 +3,9 @@
 Next tasks. Phases and gates are in [ROADMAP.md](ROADMAP.md); later phases are broken
 down when their predecessor lands.
 
+Every task ends with `make check` green for the module it touches, in any language. Slice
+work into steps that each build, lint and pass tests, even when the code is nearly empty.
+
 ## Progress
 
 Weight is the estimated effort share; Done is progress against the phase gate. When the
@@ -40,8 +43,10 @@ Next milestone, platform ready (phases 0-2, weight 11): **~17%**. Milestones are
 - [x] Install through the Nix configuration: Go, C++ (CMake, clang-tidy), OrbStack,
       k3d, kubectl, Helm, Tilt, Dagger (Rust stays on rustup)
 - [x] `aether-trader` repo created with a C++ hello world, format and lint config
-- [ ] Hello world per language with formatter and linter: gofmt and golangci-lint,
-      rustfmt and clippy, clang-format and clang-tidy (C++ in `aether-trader`)
+- [x] C++ in `aether-trader`: `make check trader` green
+- [x] Go: `gateways/cmd/fix/main.go` logs one line with `slog`; `make check gateways`
+      green
+- [ ] Rust: `dataplane/src/main.rs` prints one line; `make check dataplane` green
 
 ## Phase 1 - Transport foundations (current)
 - [x] `EchoPublisher`: the `offer()` loop
