@@ -1,4 +1,4 @@
-// Package main runs the FIX.
+// Package main runs the FIX gateway.
 package main
 
 import (

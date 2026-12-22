@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="104" viewBox="0 0 640 104" role="img" aria-label="Project progress: overall 2 percent, next milestone, platform ready, 17 percent">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="104" viewBox="0 0 640 104" role="img" aria-label="Project progress: overall 3 percent, next milestone, platform ready, 27 percent">
   <!-- To update: set the fill rect widths below. Track is 380px wide.
        overall  = 380 * overall%   (2%  -> 8)
        milestone = 380 * milestone% (5%  -> 19)
@@ -12,22 +12,22 @@
   <!-- Row 1: overall -->
   <text class="label" x="0" y="34">Overall</text>
   <rect x="170" y="24" width="380" height="12" rx="6" fill="#8b949e" opacity="0.22"/>
-  <rect x="170" y="24" width="7" height="12" rx="4" fill="#3fb950">
-    <animate attributeName="width" from="0" to="7" dur="1s" calcMode="spline" keySplines="0.2 0 0.2 1" fill="freeze"/>
+  <rect x="170" y="24" width="11" height="12" rx="4" fill="#3fb950">
+    <animate attributeName="width" from="0" to="11" dur="1s" calcMode="spline" keySplines="0.2 0 0.2 1" fill="freeze"/>
   </rect>
-  <circle cx="177" cy="30" r="3" fill="#3fb950">
+  <circle cx="181" cy="30" r="3" fill="#3fb950">
     <animate attributeName="opacity" values="1;0.3;1" dur="2.4s" repeatCount="indefinite"/>
   </circle>
-  <text class="value" x="562" y="34">2%</text>
+  <text class="value" x="562" y="34">3%</text>
 
   <!-- Row 2: next milestone -->
   <text class="label" x="0" y="74">Next: platform ready</text>
   <rect x="170" y="64" width="380" height="12" rx="6" fill="#8b949e" opacity="0.22"/>
-  <rect x="170" y="64" width="63" height="12" rx="4" fill="#3fb950">
-    <animate attributeName="width" from="0" to="63" dur="1s" calcMode="spline" keySplines="0.2 0 0.2 1" fill="freeze"/>
+  <rect x="170" y="64" width="103" height="12" rx="4" fill="#3fb950">
+    <animate attributeName="width" from="0" to="103" dur="1s" calcMode="spline" keySplines="0.2 0 0.2 1" fill="freeze"/>
   </rect>
-  <circle cx="233" cy="70" r="3" fill="#3fb950">
+  <circle cx="273" cy="70" r="3" fill="#3fb950">
     <animate attributeName="opacity" values="1;0.3;1" dur="2.4s" repeatCount="indefinite" begin="0.3s"/>
   </circle>
-  <text class="value" x="562" y="74">17%</text>
+  <text class="value" x="562" y="74">27%</text>
 </svg>

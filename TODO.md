@@ -13,7 +13,7 @@ table changes, update `docs/assets/progress.svg`.
 
 | Phase | Weight | Done | Weighted |
 |---|---:|---:|---:|
-| 0 Toolchains | 2 | 40% | 0.8 |
+| 0 Toolchains | 2 | 100% | 2 |
 | 1 Transport foundations | 3 | 30% | 0.9 |
 | 2 Platform foundation | 6 | 2% | 0.1 |
 | 3 Matching core | 13 | 0% | 0 |
@@ -30,9 +30,9 @@ table changes, update `docs/assets/progress.svg`.
 | 14 Admin and operations | 3 | 0% | 0 |
 | 15 Web interface | 3 | 0% | 0 |
 | 16 Hardening and 1.0 | 6 | 0% | 0 |
-| **Overall** | **100** | | **~2%** |
+| **Overall** | **100** | | **~3%** |
 
-Next milestone, platform ready (phases 0-2, weight 11): **~17%**. Milestones are listed in
+Next milestone, platform ready (phases 0-2, weight 11): **~27%**. Milestones are listed in
 [ROADMAP.md](ROADMAP.md); the second bar always tracks the next one.
 
 ---
@@ -46,7 +46,7 @@ Next milestone, platform ready (phases 0-2, weight 11): **~17%**. Milestones are
 - [x] C++ in `aether-trader`: `make check trader` green
 - [x] Go: `gateways/cmd/fix/main.go` logs one line with `slog`; `make check gateways`
       green
-- [ ] Rust: `dataplane/src/main.rs` prints one line; `make check dataplane` green
+- [x] Rust: `dataplane/src/main.rs` prints one line; `make check dataplane` green
 
 ## Phase 1 - Transport foundations (current)
 - [x] `EchoPublisher`: the `offer()` loop
